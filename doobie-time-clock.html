@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Doobie Time Clock — by AARPOTECH</title>
+<style>
+  :root{
+    --bg:#0a0f0a; --panel:#10160f; --rail:#1d2a1a;
+    --glow:#7dff8a; --glow-dim:#3f7a46; --amber:#ffc46b; --red:#ff6b6b;
+    --ink:#cfe8cf; --muted:#7d927d;
+    --mono:"Share Tech Mono","Courier New",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--mono)}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 40px}
+  body.ringing{animation:flash .5s steps(2,start) infinite}
+  @keyframes flash{50%{background:#2a1408}}
+  header{text-align:center;margin-top:6px}
+  .brand{color:var(--muted);letter-spacing:.35em;font-size:12px;text-transform:uppercase}
+  h1{margin:6px 0 0;font-size:26px;letter-spacing:.12em;color:var(--glow);text-transform:uppercase}
+  .face{
+    margin-top:22px;background:var(--panel);border:2px solid var(--rail);border-radius:14px;
+    padding:26px 30px 20px;text-align:center;box-shadow:0 0 34px rgba(125,255,138,.08) inset,0 6px 24px rgba(0,0,0,.5);
+    max-width:640px;width:100%;
+  }
+  #clock{font-size:min(19vw,96px);line-height:1;color:var(--glow);text-shadow:0 0 18px rgba(125,255,138,.45);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  #ampm{font-size:min(6vw,28px);color:var(--amber);margin-left:8px}
+  #date{margin-top:10px;font-size:17px;color:var(--ink);letter-spacing:.08em}
+  #status{margin-top:10px;font-size:13px;color:var(--muted);min-height:18px}
+  #status .on{color:var(--glow)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px;max-width:640px;width:100%}
+  button{
+    font-family:var(--mono);font-size:15px;letter-spacing:.06em;cursor:pointer;
+    background:#16210f;color:var(--glow);border:1px solid var(--glow-dim);border-radius:9px;padding:11px 18px;
+  }
+  button:hover{background:#1d2f16}
+  button:active{transform:translateY(1px)}
+  #stopBtn{display:none;background:#3a0f0f;color:var(--red);border-color:#7a2e2e;font-size:19px;padding:14px 30px}
+  body.ringing #stopBtn{display:inline-block}
+  #doobieBtn{
+    font-size:24px;font-weight:bold;letter-spacing:.1em;padding:18px 38px;border-radius:12px;
+    background:#1d3312;color:var(--glow);border:2px solid var(--glow);
+    box-shadow:0 0 22px rgba(125,255,138,.35);
+  }
+  #doobieBtn:hover{background:#274418}
+  .doobie-sub{font-size:13px;color:var(--muted);text-align:center;margin-top:2px;letter-spacing:.08em}
+  .toggle{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
+  .toggle input{width:20px;height:20px;accent-color:var(--glow)}
+  .card{
+    margin-top:22px;background:var(--panel);border:2px solid var(--rail);border-radius:14px;
+    padding:18px 20px;max-width:640px;width:100%;
+  }
+  .card h2{margin:0 0 12px;font-size:16px;letter-spacing:.15em;color:var(--amber);text-transform:uppercase}
+  .alarm-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .alarm-form input[type="time"],.alarm-form input[type="text"]{
+    font-family:var(--mono);font-size:16px;background:#0c120a;color:var(--ink);
+    border:1px solid var(--glow-dim);border-radius:8px;padding:9px 10px;
+  }
+  .alarm-form input[type="text"]{flex:1;min-width:140px}
+  ul#alarms{list-style:none;margin:14px 0 0;padding:0}
+  ul#alarms li{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:9px 4px;border-top:1px dashed var(--rail);font-size:16px;
+  }
+  ul#alarms .del{background:none;border:1px solid #7a2e2e;color:var(--red);padding:5px 12px;font-size:13px}
+  .note{margin-top:22px;max-width:640px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+  .note b{color:var(--ink)}
+  footer{margin-top:26px;color:var(--muted);font-size:12px;letter-spacing:.2em;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">AARPOTECH</div>
+  <h1>The Doobie Time Clock</h1>
+</header>
+
+<div class="face">
+  <div><span id="clock">--:--:--</span><span id="ampm"></span></div>
+  <div id="date">—</div>
+  <div id="status">Hourly announcement: <span class="on" id="hourlyState">ON</span> · Voice: <span id="voiceState">stand-in (device voice)</span></div>
+</div>
+
+<div class="row">
+  <button id="stopBtn" type="button">■ STOP</button>
+</div>
+<div class="row">
+  <button id="doobieBtn" type="button">▶ DOOBIE TIME</button>
+</div>
+<div class="doobie-sub">Tap it anytime — doobie time anytime. Plays the announcement right now.</div>
+<div class="row">
+  <label class="toggle"><input type="checkbox" id="hourlyToggle" checked> Announce every hour</label>
+</div>
+
+<div class="card">
+  <h2>Alarms</h2>
+  <div class="alarm-form">
+    <input type="time" id="alarmTime" value="07:00">
+    <input type="text" id="alarmLabel" placeholder="Label (optional) — e.g. Wake up">
+    <button id="addAlarm" type="button">+ Set alarm</button>
+  </div>
+  <ul id="alarms"></ul>
+</div>
+
+<p class="note">
+  <b>How it works:</b> every hour on the hour, and at each alarm you set, the clock says
+  <b>“It’s doobie time.”</b> An alarm keeps announcing and flashing until you tap <b>STOP</b>.<br><br>
+  <b>Rick’s own voice goes here:</b> record yourself saying “It’s doobie time,” save the file as
+  <b>its-doobie-time.mp3</b> in the same folder as this page, and the clock will play your recording
+  instead of the stand-in device voice — no other change needed.<br><br>
+  <b>Doobie time anytime:</b> the big <b>DOOBIE TIME</b> button plays the announcement
+  whenever you tap it — you never have to wait for the hour.<br><br>
+  <b>One honest limit:</b> this page has to be <b>open</b> for it to speak. Phone browsers put closed
+  pages to sleep, so a closed clock can’t announce. Leave it open on the nightstand and it will talk on the hour.
+</p>
+
+<footer>THE DOOBIE TIME CLOCK, BY AARPOTECH · LANSING, MICHIGAN</footer>
+
+<script>
+"use strict";
+/* ================= CORE LOGIC (pure — exercised in the build test) ================= */
+var DOOBIE_PHRASE = "It's doobie time.";
+function pad2(n){ return (n<10?"0":"")+n; }
+function hourKey(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+" "+pad2(d.getHours()); }
+function isTopOfHour(d){ return d.getMinutes()===0 && d.getSeconds()===0; }
+function shouldAnnounceHour(d, hourlyOn, lastHourKey){
+  return !!(hourlyOn && isTopOfHour(d) && hourKey(d)!==lastHourKey);
+}
+function alarmDueAt(alarms, d){
+  var t = pad2(d.getHours())+":"+pad2(d.getMinutes());
+  if(d.getSeconds()!==0) return null;
+  for(var i=0;i<alarms.length;i++){ if(alarms[i].time===t) return alarms[i]; }
+  return null;
+}
+/* ================= END CORE LOGIC ================= */
+
+var state = {
+  hourlyOn: true,
+  lastHourKey: null,
+  ringing: false,
+  ringTimer: null,
+  ringText: DOOBIE_PHRASE,
+  alarms: [],
+  recordingReady: false
+};
+
+var clockEl = document.getElementById("clock");
+var ampmEl = document.getElementById("ampm");
+var dateEl = document.getElementById("date");
+var hourlyStateEl = document.getElementById("hourlyState");
+var voiceStateEl = document.getElementById("voiceState");
+var hourlyToggle = document.getElementById("hourlyToggle");
+var alarmsEl = document.getElementById("alarms");
+
+/* Voice swap slot: if its-doobie-time.mp3 sits next to this page, it is
+   Rick's own voice and it plays instead of the stand-in device voice. */
+var voiceClip = new Audio();
+voiceClip.preload = "auto";
+voiceClip.addEventListener("canplaythrough", function(){
+  state.recordingReady = true;
+  voiceStateEl.textContent = "Rick's own voice (its-doobie-time.mp3)";
+});
+voiceClip.addEventListener("error", function(){ state.recordingReady = false; });
+voiceClip.src = "its-doobie-time.mp3";
+
+function speak(text){
+  if(state.recordingReady){
+    try{ voiceClip.currentTime = 0; }catch(e){}
+    var p = voiceClip.play();
+    if(p && p.catch) p.catch(function(){ speakWithDeviceVoice(text); });
+  } else {
+    speakWithDeviceVoice(text);
+  }
+}
+function speakWithDeviceVoice(text){
+  if(!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+function startRinging(text){
+  if(state.ringing) return;
+  state.ringing = true;
+  state.ringText = text;
+  document.body.classList.add("ringing");
+  speak(state.ringText);
+  state.ringTimer = setInterval(function(){ speak(state.ringText); }, 10000);
+}
+function stopRinging(){
+  state.ringing = false;
+  document.body.classList.remove("ringing");
+  if(state.ringTimer){ clearInterval(state.ringTimer); state.ringTimer = null; }
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  try{ voiceClip.pause(); }catch(e){}
+}
+
+function renderAlarms(){
+  alarmsEl.innerHTML = "";
+  state.alarms.forEach(function(a, i){
+    var li = document.createElement("li");
+    var left = document.createElement("span");
+    left.textContent = a.time + (a.label ? " — " + a.label : "");
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "del"; del.textContent = "Remove";
+    del.addEventListener("click", function(){ state.alarms.splice(i,1); renderAlarms(); });
+    li.appendChild(left); li.appendChild(del);
+    alarmsEl.appendChild(li);
+  });
+  if(state.alarms.length===0){
+    var li = document.createElement("li");
+    li.textContent = "No alarms set.";
+    alarmsEl.appendChild(li);
+  }
+}
+
+document.getElementById("addAlarm").addEventListener("click", function(){
+  var t = document.getElementById("alarmTime").value;
+  var label = document.getElementById("alarmLabel").value.trim();
+  if(!t) return;
+  state.alarms.push({ time: t, label: label });
+  state.alarms.sort(function(a,b){ return a.time < b.time ? -1 : 1; });
+  document.getElementById("alarmLabel").value = "";
+  renderAlarms();
+});
+document.getElementById("doobieBtn").addEventListener("click", function(){ speak(DOOBIE_PHRASE); });
+document.getElementById("stopBtn").addEventListener("click", stopRinging);
+hourlyToggle.addEventListener("change", function(){
+  state.hourlyOn = hourlyToggle.checked;
+  hourlyStateEl.textContent = state.hourlyOn ? "ON" : "OFF";
+});
+
+var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function tick(){
+  var now = new Date();
+  var h = now.getHours();
+  var h12 = h % 12; if(h12===0) h12 = 12;
+  clockEl.textContent = pad2(h12)+":"+pad2(now.getMinutes())+":"+pad2(now.getSeconds());
+  ampmEl.textContent = h < 12 ? "AM" : "PM";
+  dateEl.textContent = DAYS[now.getDay()]+", "+MONTHS[now.getMonth()]+" "+now.getDate()+", "+now.getFullYear();
+
+  if(shouldAnnounceHour(now, state.hourlyOn, state.lastHourKey)){
+    state.lastHourKey = hourKey(now);
+    /* The hourly call-out speaks once. Alarms are the ones that ring
+       until STOP — see startRinging below. */
+    if(!state.ringing) speak(DOOBIE_PHRASE);
+  }
+  var due = alarmDueAt(state.alarms, now);
+  if(due && !state.ringing){
+    startRinging(due.label ? due.label : DOOBIE_PHRASE);
+  }
+}
+renderAlarms();
+tick();
+setInterval(tick, 250);
+</script>
+</body>
+</html>

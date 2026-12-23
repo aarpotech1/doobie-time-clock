@@ -1,0 +1,74 @@
+THE DOOBIE TIME CLOCK — BUILD NOTES
+AARPOTECH · built 2026-12-23
+
+WHAT WAS BUILT
+--------------
+doobie-time-clock.html — one self-contained file, no network calls,
+no external assets. Dark bedside-clock face in the house style
+(Share Tech Mono stack, phosphor-green digits on black, tabular
+numerals so the seconds don't jitter).
+
+1. THE CLOCK
+   - 12-hour digital readout, hours/minutes/seconds, AM/PM marker,
+     full date line under it. Ticks on a 250 ms interval and reads
+     the real device clock every tick.
+
+2. THE HOURLY ANNOUNCEMENT
+   - Core-logic functions (marked CORE LOGIC in the script, kept
+     pure for testing): isTopOfHour (minutes 0, seconds 0),
+     hourKey (one key per hour), shouldAnnounceHour (toggle on +
+     top of hour + hour not already announced).
+   - On the hour it speaks exactly "It's doobie time." — once.
+     The hourKey guard means the 250 ms tick cannot double-fire.
+   - Toggle on the page turns the hourly call-out off/on.
+
+3. THE VOICE — STAND-IN NOW, RICK'S OWN LATER
+   - Stand-in: the device's speechSynthesis, phrase exactly
+     "It's doobie time.", rate 0.95.
+   - Voice swap slot (Rick's order: "swap mine in later"): on load
+     the page points an Audio element at its-doobie-time.mp3 in the
+     same folder. If the file loads (canplaythrough), every
+     announcement plays the recording; if it is absent (error),
+     the stand-in voice is used. If a recording ever fails to play
+     mid-announcement, it falls back to the device voice. The
+     status line on the page says which voice is loaded.
+   - No recording ships in this package yet — the slot is empty
+     and waiting, exactly as ordered.
+
+4. ALARMS
+   - Add any number of alarms (time + optional label), listed on
+     the page, removable individually, sorted by time.
+   - alarmDueAt matches an alarm at HH:MM with seconds at 0, once.
+   - A due alarm RINGS: announces (label, or "It's doobie time"
+     with no label), repeats every 10 seconds, and flashes the
+     page until the STOP button is tapped. STOP also silences the
+     voice and the recording.
+   - Alarms are in-page only; closing the page clears them.
+
+5. DOOBIE TIME BUTTON — the big on-demand button (Rick's
+   follow-up order, same day: "Put a button on there that'll
+   repeat my voice so you can have doobie time anytime").
+   Prominent, labeled DOOBIE TIME with the sub-line "doobie time
+   anytime"; speaks the announcement on every tap, through the
+   same voice path (recording when present, stand-in until).
+
+VERIFICATION
+------------
+- The page's script was extracted and passed node --check.
+- The CORE LOGIC block was exercised in node with stubbed dates:
+  top-of-hour detection, the once-per-hour guard, the toggle-off
+  case, alarm matching at the exact minute, no-match a minute
+  later, and the label/phrase choice — results recorded in the
+  build report.
+- Honest gap: the page was not rendered in a live browser and the
+  speech voice was not heard in this build pass — first open is
+  the visual and sound check. The its-doobie-time.mp3 slot is
+  verified by code path (load/error events), not with a real
+  recording, because Rick's recording has not arrived yet.
+
+DISTRIBUTION
+------------
+Demo (public): github.com/aarpotech1/doobie-time-clock-demo
+Full (private): github.com/aarpotech1/doobie-time-clock
+(This program is panel-only by design — demo and full carry the
+same page; the full repo is the inventor's own copy.)
