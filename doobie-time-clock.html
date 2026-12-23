@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Doobie Time Clock — by AARPOTECH</title>
+<title>Captain Rick's Deck Clock — by AARPOTECH</title>
 <style>
   :root{
     --bg:#0a0f0a; --panel:#10160f; --rail:#1d2a1a;
@@ -64,6 +64,20 @@
     padding:9px 4px;border-top:1px dashed var(--rail);font-size:16px;
   }
   ul#alarms .del{background:none;border:1px solid #7a2e2e;color:var(--red);padding:5px 12px;font-size:13px}
+  .captain-pic{display:block;margin:0 auto 14px;max-width:300px;width:100%;border:2px solid var(--rail);border-radius:12px}
+  .captain-cap{font-size:12.5px;color:var(--muted);letter-spacing:.12em;margin:0 0 14px;text-transform:uppercase}
+  #wxBanner{display:none;margin-top:18px;max-width:640px;width:100%;background:#3a0f0f;border:2px solid var(--red);border-radius:12px;padding:14px 18px;color:#ffd7d7}
+  #wxBanner.show{display:block;animation:flash .5s steps(2,start) infinite}
+  #wxBannerTitle{font-size:18px;letter-spacing:.12em;color:var(--red);text-transform:uppercase}
+  #wxBannerText{margin-top:6px;font-size:14.5px;line-height:1.5}
+  a.wxlink{display:inline-block;font-family:var(--mono);font-size:15px;letter-spacing:.06em;background:#16210f;color:var(--glow);border:1px solid var(--glow-dim);border-radius:9px;padding:11px 18px;text-decoration:none}
+  a.wxlink:hover{background:#1d2f16}
+  button:disabled{opacity:.45;cursor:default}
+  #recBtn.recording{background:#3a0f0f;color:var(--red);border-color:#7a2e2e;animation:flash .8s steps(2,start) infinite}
+  #takePlayback{width:100%;margin-top:12px;display:none}
+  .rec-status{font-size:13.5px;color:var(--muted);margin-top:12px;min-height:18px;line-height:1.5}
+  .rec-note{font-size:13.5px;line-height:1.55;color:var(--muted);margin:12px 0 0}
+  .rec-note b{color:var(--ink)}
   .note{margin-top:22px;max-width:640px;font-size:13.5px;line-height:1.55;color:var(--muted)}
   .note b{color:var(--ink)}
   footer{margin-top:26px;color:var(--muted);font-size:12px;letter-spacing:.2em;text-align:center}
@@ -72,13 +86,20 @@
 <body>
 <header>
   <div class="brand">AARPOTECH</div>
-  <h1>The Doobie Time Clock</h1>
+  <h1>Captain Rick's Deck Clock</h1>
 </header>
 
 <div class="face">
+  <img class="captain-pic" src="captain-rick.jpg" alt="Captain Rick seated in the captain's chair on the deck of the SS Doober">
+  <div class="captain-cap">Captain Rick, on the deck of the SS Doober</div>
   <div><span id="clock">--:--:--</span><span id="ampm"></span></div>
   <div id="date">—</div>
   <div id="status">Hourly announcement: <span class="on" id="hourlyState">ON</span> · Voice: <span id="voiceState">stand-in (device voice)</span></div>
+</div>
+
+<div id="wxBanner" role="alert">
+  <div id="wxBannerTitle">⚠ Weather Alert</div>
+  <div id="wxBannerText"></div>
 </div>
 
 <div class="row">
@@ -90,6 +111,44 @@
 <div class="doobie-sub">Tap it anytime — doobie time anytime. Plays the announcement right now.</div>
 <div class="row">
   <label class="toggle"><input type="checkbox" id="hourlyToggle" checked> Announce every hour</label>
+</div>
+
+<div class="card">
+  <h2>Your Voice — Record It Right Here</h2>
+  <div class="alarm-form">
+    <button id="recBtn" type="button">● RECORD</button>
+    <button id="downloadTake" type="button" disabled>⬇ Download my recording</button>
+    <button id="deleteTake" type="button" disabled>Remove recording</button>
+  </div>
+  <audio id="takePlayback" controls></audio>
+  <div class="rec-status" id="recStatus">No recording yet — the stand-in device voice is talking.</div>
+  <p class="rec-note">
+    Tap <b>RECORD</b>, say <b>“It’s doobie time,”</b> tap <b>STOP</b> — and hear it back.
+    From then on, <b>your</b> recording is the clock’s voice: the hourly call-out, the alarms,
+    and the big DOOBIE TIME button all speak in your voice. It is kept on this device, in this
+    page’s own storage, so it is still here when you reopen the page. Tap
+    <b>Download my recording</b> to save a copy you can keep for good.<br>
+    <b>Microphone note:</b> when you tap RECORD, the browser will ask permission to use the
+    microphone — that prompt is the browser’s, and allowing it is your tap to make. The
+    recording never leaves this device unless you download it yourself.
+  </p>
+</div>
+
+<div class="card">
+  <h2>Weather Watch — National Weather Service</h2>
+  <div class="rec-status" id="wxStatus">Weather watch starting…</div>
+  <div style="margin-top:12px">
+    <a class="wxlink" href="https://www.weather.gov/nwr/" target="_blank" rel="noopener">📻 LISTEN TO WEATHER RADIO</a>
+  </div>
+  <p class="rec-note">
+    While this page is open, the clock checks the <b>National Weather Service</b> every five
+    minutes for this deck — <b>Lansing / Holt, Michigan</b>. A <b>severe</b> alert — a tornado
+    warning, a severe thunderstorm warning, and the like — raises the alarm: the red banner
+    flashes with the alert, and the alert is <b>read aloud</b> until you tap <b>STOP</b>.
+    Weather alerts are read in the device voice, because the words of the alert are what
+    matter. The LISTEN button opens NOAA’s Weather Radio page — the official place to find
+    and hear the weather radio for this area.
+  </p>
 </div>
 
 <div class="card">
@@ -105,16 +164,20 @@
 <p class="note">
   <b>How it works:</b> every hour on the hour, and at each alarm you set, the clock says
   <b>“It’s doobie time.”</b> An alarm keeps announcing and flashing until you tap <b>STOP</b>.<br><br>
-  <b>Rick’s own voice goes here:</b> record yourself saying “It’s doobie time,” save the file as
-  <b>its-doobie-time.mp3</b> in the same folder as this page, and the clock will play your recording
-  instead of the stand-in device voice — no other change needed.<br><br>
+  <b>Your own voice goes here:</b> use the recorder above — tap RECORD, say “It’s doobie
+  time,” tap STOP — and your voice becomes the clock’s voice on this device. Or take the file
+  route: save a recording as <b>its-doobie-time.mp3</b> (the clock also looks for .m4a and
+  .webm) in the same folder as this page, and the clock will play that instead of the stand-in
+  device voice — no other change needed.<br><br>
   <b>Doobie time anytime:</b> the big <b>DOOBIE TIME</b> button plays the announcement
   whenever you tap it — you never have to wait for the hour.<br><br>
   <b>One honest limit:</b> this page has to be <b>open</b> for it to speak. Phone browsers put closed
-  pages to sleep, so a closed clock can’t announce. Leave it open on the nightstand and it will talk on the hour.
+  pages to sleep, so a closed clock can’t announce. Leave it open on the nightstand and it will talk on the hour.<br><br>
+  <b>Watching and listening, only while open:</b> the weather watch checks the National Weather
+  Service only while this page is open — a closed clock can’t watch the sky either.
 </p>
 
-<footer>THE DOOBIE TIME CLOCK, BY AARPOTECH · LANSING, MICHIGAN</footer>
+<footer>CAPTAIN RICK'S DECK CLOCK, BY AARPOTECH · ABOARD THE SS DOOBER</footer>
 
 <script>
 "use strict";
@@ -132,6 +195,28 @@ function alarmDueAt(alarms, d){
   for(var i=0;i<alarms.length;i++){ if(alarms[i].time===t) return alarms[i]; }
   return null;
 }
+function downloadNameForMime(mime){
+  mime = (mime || "").toLowerCase();
+  if(mime.indexOf("webm")>=0) return "its-doobie-time.webm";
+  if(mime.indexOf("ogg")>=0) return "its-doobie-time.ogg";
+  if(mime.indexOf("mp4")>=0 || mime.indexOf("m4a")>=0 || mime.indexOf("aac")>=0) return "its-doobie-time.m4a";
+  if(mime.indexOf("wav")>=0) return "its-doobie-time.wav";
+  return "its-doobie-time.mp3";
+}
+function isSevereAlert(props){
+  if(!props) return false;
+  var sev = props.severity || "";
+  return sev === "Extreme" || sev === "Severe";
+}
+function severeAlerts(features){
+  var out = [];
+  if(!features) return out;
+  for(var i=0;i<features.length;i++){
+    var p = features[i] && features[i].properties;
+    if(isSevereAlert(p)) out.push(p);
+  }
+  return out;
+}
 /* ================= END CORE LOGIC ================= */
 
 var state = {
@@ -141,7 +226,10 @@ var state = {
   ringTimer: null,
   ringText: DOOBIE_PHRASE,
   alarms: [],
-  recordingReady: false
+  recordingReady: false,
+  userVoiceReady: false,
+  ringMode: "voice",
+  wxAnnounced: {}
 };
 
 var clockEl = document.getElementById("clock");
@@ -152,21 +240,47 @@ var voiceStateEl = document.getElementById("voiceState");
 var hourlyToggle = document.getElementById("hourlyToggle");
 var alarmsEl = document.getElementById("alarms");
 
-/* Voice swap slot: if its-doobie-time.mp3 sits next to this page, it is
-   Rick's own voice and it plays instead of the stand-in device voice. */
+/* Voice priority: (1) a recording made in this page (kept in IndexedDB),
+   (2) a voice file next to this page (its-doobie-time.mp3 / .m4a / .webm / .ogg),
+   (3) the stand-in device voice. */
+var VOICE_FILES = ["its-doobie-time.mp3", "its-doobie-time.m4a", "its-doobie-time.webm", "its-doobie-time.ogg"];
+var voiceFileIdx = 0;
+var voiceFileName = "";
 var voiceClip = new Audio();
 voiceClip.preload = "auto";
 voiceClip.addEventListener("canplaythrough", function(){
   state.recordingReady = true;
-  voiceStateEl.textContent = "Rick's own voice (its-doobie-time.mp3)";
+  voiceFileName = VOICE_FILES[voiceFileIdx];
+  refreshVoiceStatus();
 });
-voiceClip.addEventListener("error", function(){ state.recordingReady = false; });
-voiceClip.src = "its-doobie-time.mp3";
+voiceClip.addEventListener("error", function(){
+  state.recordingReady = false;
+  voiceFileIdx++;
+  if(voiceFileIdx < VOICE_FILES.length) voiceClip.src = VOICE_FILES[voiceFileIdx];
+  refreshVoiceStatus();
+});
+voiceClip.src = VOICE_FILES[0];
 
+var userClip = new Audio();
+userClip.preload = "auto";
+var userVoice = { blob: null, url: "", fileName: "its-doobie-time.mp3" };
+
+function refreshVoiceStatus(){
+  if(state.userVoiceReady) voiceStateEl.textContent = "Your voice (recorded in this page)";
+  else if(state.recordingReady) voiceStateEl.textContent = "Your voice (" + voiceFileName + ")";
+  else voiceStateEl.textContent = "stand-in (device voice)";
+}
+
+function activeClip(){
+  if(state.userVoiceReady && userVoice.url) return userClip;
+  if(state.recordingReady) return voiceClip;
+  return null;
+}
 function speak(text){
-  if(state.recordingReady){
-    try{ voiceClip.currentTime = 0; }catch(e){}
-    var p = voiceClip.play();
+  var clip = activeClip();
+  if(clip){
+    try{ clip.currentTime = 0; }catch(e){}
+    var p = clip.play();
     if(p && p.catch) p.catch(function(){ speakWithDeviceVoice(text); });
   } else {
     speakWithDeviceVoice(text);
@@ -180,13 +294,21 @@ function speakWithDeviceVoice(text){
   window.speechSynthesis.speak(u);
 }
 
-function startRinging(text){
+function ringSpeak(){
+  /* "voice" mode plays the Captain's voice (the doobie-time call-out);
+     "text" mode reads the words aloud in the device voice — weather
+     alerts use text mode, because the words of the alert are the point. */
+  if(state.ringMode === "text") speakWithDeviceVoice(state.ringText);
+  else speak(state.ringText);
+}
+function startRinging(text, mode){
   if(state.ringing) return;
   state.ringing = true;
   state.ringText = text;
+  state.ringMode = mode || "voice";
   document.body.classList.add("ringing");
-  speak(state.ringText);
-  state.ringTimer = setInterval(function(){ speak(state.ringText); }, 10000);
+  ringSpeak();
+  state.ringTimer = setInterval(ringSpeak, 10000);
 }
 function stopRinging(){
   state.ringing = false;
@@ -194,6 +316,7 @@ function stopRinging(){
   if(state.ringTimer){ clearInterval(state.ringTimer); state.ringTimer = null; }
   if("speechSynthesis" in window) window.speechSynthesis.cancel();
   try{ voiceClip.pause(); }catch(e){}
+  try{ userClip.pause(); }catch(e){}
 }
 
 function renderAlarms(){
@@ -252,6 +375,182 @@ function tick(){
     startRinging(due.label ? due.label : DOOBIE_PHRASE);
   }
 }
+/* ================= VOICE RECORDER (the built-in voice memo) ================= */
+var recBtn = document.getElementById("recBtn");
+var downloadTakeBtn = document.getElementById("downloadTake");
+var deleteTakeBtn = document.getElementById("deleteTake");
+var takePlayback = document.getElementById("takePlayback");
+var recStatusEl = document.getElementById("recStatus");
+var mediaRecorder = null, recChunks = [], recStream = null;
+
+var IDB_NAME = "captain-ricks-deck-clock", IDB_STORE = "voice", IDB_KEY = "recording";
+function idbOpen(){
+  return new Promise(function(resolve, reject){
+    var rq = indexedDB.open(IDB_NAME, 1);
+    rq.onupgradeneeded = function(){ rq.result.createObjectStore(IDB_STORE); };
+    rq.onsuccess = function(){ resolve(rq.result); };
+    rq.onerror = function(){ reject(rq.error); };
+  });
+}
+function idbSave(blob){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(blob, IDB_KEY);
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ reject(tx.error); };
+    });
+  });
+}
+function idbLoad(){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var rq = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(IDB_KEY);
+      rq.onsuccess = function(){ resolve(rq.result || null); };
+      rq.onerror = function(){ reject(rq.error); };
+    });
+  });
+}
+function idbRemove(){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(IDB_KEY);
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ reject(tx.error); };
+    });
+  });
+}
+
+function setUserVoice(blob, fromLoad){
+  if(userVoice.url) URL.revokeObjectURL(userVoice.url);
+  userVoice.blob = blob;
+  userVoice.url = URL.createObjectURL(blob);
+  userVoice.fileName = downloadNameForMime(blob.type);
+  userClip.src = userVoice.url;
+  state.userVoiceReady = true;
+  takePlayback.src = userVoice.url;
+  takePlayback.style.display = "block";
+  downloadTakeBtn.disabled = false;
+  deleteTakeBtn.disabled = false;
+  refreshVoiceStatus();
+  recStatusEl.textContent = fromLoad
+    ? "Your recording is loaded from this device — your voice is the clock's voice."
+    : "That's your voice — it's the clock's voice now: the hour, the alarms, and the DOOBIE TIME button. Hear it back above.";
+}
+
+function pickMime(){
+  if(!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+  var cands = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+  for(var i=0;i<cands.length;i++){ if(MediaRecorder.isTypeSupported(cands[i])) return cands[i]; }
+  return "";
+}
+
+function finishRecording(){
+  if(recStream){ recStream.getTracks().forEach(function(t){ t.stop(); }); recStream = null; }
+  recBtn.textContent = "● RECORD";
+  recBtn.classList.remove("recording");
+  var type = (mediaRecorder && mediaRecorder.mimeType) || (recChunks[0] && recChunks[0].type) || "audio/mp4";
+  if(!recChunks.length){ recStatusEl.textContent = "Nothing was caught — tap RECORD and try again."; return; }
+  var blob = new Blob(recChunks, { type: type });
+  setUserVoice(blob, false);
+  if("indexedDB" in window){
+    idbSave(blob).catch(function(){
+      recStatusEl.textContent = "Your voice is set for now, but this browser wouldn't store it — download a copy below to keep it for good.";
+    });
+  }
+}
+
+recBtn.addEventListener("click", function(){
+  if(mediaRecorder && mediaRecorder.state === "recording"){ mediaRecorder.stop(); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+    recStatusEl.textContent = "This browser can't record here — the file swap in the notes below still works.";
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+    recStream = stream;
+    recChunks = [];
+    var mt = pickMime();
+    try{ mediaRecorder = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream); }
+    catch(e){ mediaRecorder = new MediaRecorder(stream); }
+    mediaRecorder.ondataavailable = function(e){ if(e.data && e.data.size) recChunks.push(e.data); };
+    mediaRecorder.onstop = finishRecording;
+    mediaRecorder.start();
+    recBtn.textContent = "■ STOP";
+    recBtn.classList.add("recording");
+    recStatusEl.textContent = "Recording… say “It's doobie time,” then tap STOP.";
+  }).catch(function(){
+    recStatusEl.textContent = "The microphone wasn't allowed — the clock can't record without it. Tap RECORD again and choose Allow, or use the file swap in the notes.";
+  });
+});
+
+downloadTakeBtn.addEventListener("click", function(){
+  if(!userVoice.url) return;
+  var a = document.createElement("a");
+  a.href = userVoice.url;
+  a.download = userVoice.fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});
+
+deleteTakeBtn.addEventListener("click", function(){
+  if("indexedDB" in window) idbRemove().catch(function(){});
+  if(userVoice.url) URL.revokeObjectURL(userVoice.url);
+  userVoice.blob = null; userVoice.url = "";
+  userClip.removeAttribute("src"); userClip.load();
+  state.userVoiceReady = false;
+  takePlayback.removeAttribute("src"); takePlayback.style.display = "none";
+  downloadTakeBtn.disabled = true;
+  deleteTakeBtn.disabled = true;
+  refreshVoiceStatus();
+  recStatusEl.textContent = "Recording removed — the stand-in device voice is talking again.";
+});
+
+if(!navigator.mediaDevices || !window.MediaRecorder){
+  recBtn.disabled = true;
+  recStatusEl.textContent = "This browser can't record here — the file swap in the notes below still works.";
+} else if("indexedDB" in window){
+  idbLoad().then(function(blob){ if(blob) setUserVoice(blob, true); }).catch(function(){});
+}
+
+/* ================= WEATHER WATCH (National Weather Service) ================= */
+var WX_URL = "https://api.weather.gov/alerts/active?point=42.6915,-84.5484";
+var wxBanner = document.getElementById("wxBanner");
+var wxBannerText = document.getElementById("wxBannerText");
+var wxStatusEl = document.getElementById("wxStatus");
+
+function checkWeather(){
+  if(!window.fetch){ wxStatusEl.textContent = "Weather watch: this browser can't check the Weather Service."; return; }
+  fetch(WX_URL, { headers: { "Accept": "application/geo+json" } }).then(function(r){
+    if(!r.ok) throw new Error("NWS " + r.status);
+    return r.json();
+  }).then(function(data){
+    var now = new Date();
+    var features = data.features || [];
+    var severe = severeAlerts(features);
+    wxStatusEl.textContent = "Weather watch: ON · last checked " +
+      pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds()) +
+      " · " + features.length + " active alert" + (features.length === 1 ? "" : "s") +
+      " for Lansing / Holt" + (severe.length ? " · " + severe.length + " SEVERE" : " · no severe alerts");
+    if(severe.length){
+      var a = severe[0];
+      wxBannerText.textContent = (a.headline || a.event || "Severe weather alert") + (a.areaDesc ? " — " + a.areaDesc : "");
+      wxBanner.classList.add("show");
+      if(!state.wxAnnounced[a.id]){
+        state.wxAnnounced[a.id] = true;
+        startRinging("Weather alert. " + (a.headline || a.event || "Severe weather alert from the National Weather Service."), "text");
+      }
+    } else {
+      wxBanner.classList.remove("show");
+    }
+  }).catch(function(){
+    wxStatusEl.textContent = "Weather watch: couldn't reach the National Weather Service just now — it will try again in five minutes.";
+  });
+}
+checkWeather();
+setInterval(checkWeather, 300000);
+
 renderAlarms();
 tick();
 setInterval(tick, 250);

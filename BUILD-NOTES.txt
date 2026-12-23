@@ -1,4 +1,5 @@
-THE DOOBIE TIME CLOCK — BUILD NOTES
+CAPTAIN RICK'S DECK CLOCK — BUILD NOTES
+(built as The Doobie Time Clock; renamed by Rick, 2026-12-23)
 AARPOTECH · built 2026-12-23
 
 WHAT WAS BUILT
@@ -72,3 +73,85 @@ Demo (public): github.com/aarpotech1/doobie-time-clock-demo
 Full (private): github.com/aarpotech1/doobie-time-clock
 (This program is panel-only by design — demo and full carry the
 same page; the full repo is the inventor's own copy.)
+
+UPDATE — 2026-12-23 (Rick's orders, same day)
+--------------------------------------------
+1. RENAMED: the program is now CAPTAIN RICK'S DECK CLOCK —
+   title, page heading, footer, README, and these notes carry
+   the new name. The folder (doobie-time-clock/), the page file
+   (doobie-time-clock.html), and both GitHub repo names keep
+   the original naming on purpose, so every existing path and
+   link keeps working; the rename is noted here and in the
+   README, plainly.
+
+2. THE CAPTAIN'S PICTURE: captain-rick.jpg now ships in the
+   program folder (the photo Rick sent: Captain Rick seated in
+   the captain's chair on the SS Doober bridge, 1179x1179) and
+   stands framed at the top of the clock face, captioned
+   "Captain Rick, on the deck of the SS Doober" — his words for
+   it: "a picture of me Captain Rick looking at the clock on
+   my deck."
+
+3. BUILT-IN VOICE RECORDER (Rick: "Put a voice memo app into
+   the program"): a "Your Voice" card with RECORD / STOP using
+   the browser microphone (getUserMedia + MediaRecorder; best
+   supported mime picked from audio/mp4, audio/webm, audio/ogg).
+   The take plays back on the page, and once recorded it IS the
+   clock's voice — hourly call-out, alarms, DOOBIE TIME button.
+   Stored in IndexedDB (database "captain-ricks-deck-clock")
+   so it survives reloads on that device; the status line reads
+   "Your voice (recorded in this page)". A DOWNLOAD button
+   saves the take as its-doobie-time.<ext> with the extension
+   matching the real recorded format (mp4->m4a, webm->webm,
+   ogg->ogg, otherwise mp3) so it can be baked into the program
+   folder; a REMOVE button clears it. The file slot now also
+   probes its-doobie-time.m4a / .webm / .ogg after the .mp3.
+   Voice priority: in-page recording > file next to the page >
+   stand-in device voice. The page states plainly that the
+   browser will ask for microphone permission and that allowing
+   it is the Captain's tap.
+   Honest gap: the recorder paths are CODE-VERIFIED ONLY —
+   there is no microphone in the build sandbox, so recording,
+   playback-from-IndexedDB, and the download were checked by
+   code path and syntax, not by making a real recording. First
+   real recording on Rick's phone is the live test.
+
+4. NATIONAL WEATHER SERVICE WATCH (Rick's order): while the
+   page is open it polls api.weather.gov/alerts/active for his
+   home point (42.6915,-84.5484 — the same source and point as
+   Captain Rick's Weather Monitor) every five minutes. The
+   endpoint was verified live from the build sandbox
+   (HTTP 200, GeoJSON; at build time it carried one Moderate
+   Wind Advisory for the point — correctly NOT severe under
+   the rule). The severe rule is a pure core-logic function:
+   severity "Extreme" or "Severe". A severe alert raises a
+   weather alarm — flashing red banner with the alert headline
+   and area, and the alert read aloud (device voice, text mode
+   on the ring) every 10 seconds until STOP; each alert id
+   announces once. The Weather Watch card shows last-checked
+   time and alert counts. The page states plainly that the
+   clock watches only while it is open.
+   LISTEN TO WEATHER RADIO button: a working direct public
+   stream for the Lansing-area NOAA Weather Radio could NOT be
+   verified (wxradio.org and wxradio.us station URLs checked —
+   404; weatherusa radio page redirects without a stream). So
+   the button LINKS to the official NOAA Weather Radio page,
+   https://www.weather.gov/nwr/ (verified HTTP 200), and says
+   so on the page and in the README. No dead stream is shipped
+   as if it works.
+
+VERIFICATION — UPDATE PASS
+--------------------------
+- Page script extracted, node --check: OK.
+- Core logic exercised in node, 20/20 checks: the original
+  hourly/alarm checks, the download-name mapping (mp4->m4a,
+  webm, ogg, mpeg->mp3, empty->mp3, wav), and the severe-alert
+  filter (Moderate Wind Advisory = not severe; Severe and
+  Extreme = severe; Minor/null = not severe; mixed feed
+  filters to exactly the severe ones).
+- api.weather.gov alerts endpoint for the home point verified
+  live from the sandbox (see item 4).
+- Honest gaps: the page was not rendered in a live browser;
+  the recorder and the weather alarm were not exercised with a
+  real microphone or a live severe alert — code paths and the
+  pure logic only, as recorded above.
