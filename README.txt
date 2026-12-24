@@ -130,3 +130,78 @@ keep its watch.
 No price has been set for this program.
 
 Captain Rick's Deck Clock, by AARPOTECH
+
+SHIP'S BELL & DECK SOUNDS (added 2026-12-23, recompile pass)
+------------------------------------------------------------
+A "Ship's Bell & Deck Sounds" card now stands on the page:
+
+  - SHIP'S BELL (toggle, off until you turn it on): the
+    traditional watch pattern — one bell at the first half hour
+    of a four-hour watch up to eight bells at the watch's end,
+    struck in pairs — rung on the half hour and the hour. The
+    bell is synthesized in the page (Web Audio); there is no
+    sound file. RING THE BELL NOW rings the count for the
+    current half hour on tap.
+  - BUTTON CLICK SOUNDS (toggle, on): every button on the page
+    sounds a short tick — a sound for everything.
+  - KEEP SCREEN AWAKE (toggle, off until you turn it on): asks
+    the browser to hold the screen on while the clock stands
+    watch. The browser releases the hold when the page is
+    hidden; the clock asks again when you come back. Browsers
+    without the Screen Wake Lock API simply don't hold — the
+    clock itself works the same.
+
+Third-party references consulted for these additions (technique
+and the traditional pattern only — no outside code, sound, icon,
+or font is embedded) are credited in THIRD-PARTY-NOTICES.txt,
+which ships in this folder.
+
+
+THE CAPTAIN'S COMPILED NOTES
+----------------------------
+The Captain's own notes for this build — compiled and edited
+from the note papers in this folder — stand in COMPILED-NOTES.txt,
+distributed with her papers under the house Notes Law
+(December 23, 2026).
+
+=====================================================================
+TESTERS WANTED — CAPTAIN RICK'S DECK CLOCK
+=====================================================================
+The Captain is asking for testers, and for design help, to bring
+her up to par.
+
+What to test: the hourly strike; the alarm; and her voice on phone and computer speakers.
+
+How to report: open an Issue on her GitHub repo and say what you
+pressed, what happened, and your device and browser. Design help
+is welcome by the same road.
+
+THE CAPTAIN'S PROMISE: testers and design helpers whose work lands
+in the build will be mentioned in the final build for their
+attributes — your name in her credits, for what you gave.
+
+
+
+FCC NOTICE — RECEIVE-ONLY SOFTWARE. This program is software only. It
+contains no radio transmitter and no radio receiver, it emits no
+radio-frequency energy, and it is not a radio frequency device under
+47 CFR 2.801 or 47 CFR Part 15; no FCC equipment authorization is required
+for this software, none is held for it, and AARPOTECH claims no FCC
+certification, approval, or endorsement for it. The program reads data
+published for the public (such as USGS and NASA feeds) and plays, by link,
+the streams that licensed stations publish for the public, over your own
+device's internet connection; the stations — not this program — hold the
+FCC licenses for their transmissions. Any radio hardware you use with this
+program (your telephone, or a receiver or antenna you supply) is the
+equipment of its own manufacturer, which is responsible for that hardware's
+compliance with Part 15 of the FCC Rules; the maker of this software is not
+the manufacturer of your hardware. Operation of any radio frequency device
+is subject to the condition that it must not cause harmful interference
+(47 CFR 15.5). This software is not designed or marketed to receive
+cellular telephone frequencies, and it must not be used to intercept
+private communications (47 CFR 15.9 and 15.121; 18 U.S.C. 2511;
+47 U.S.C. 605).
+
+AARPOTECH · SEAL OF INTEGRITY — True words in the papers. Honest counts
+on the bench. Nothing forced on anybody.
+We will not be compromised.

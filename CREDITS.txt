@@ -1,0 +1,25 @@
+CREDITS — CAPTAIN RICK'S DECK CLOCK (DOOBIE TIME)
+Every person and project whose work helped build her, named with
+what they gave and under what license. Nobody's work rides in her
+unnamed. (The Captain's acknowledgment law, Dec 23, 2026.)
+
+UPDATE +0.1 — NOTES & CREDITS UPDATE, December 23, 2026: her papers record this as the +0.1 Notes & Credits Update (no version number stood on her papers to bump).
+
+THE MAKERS
+  Captain Rick of AARPOTECH — design, direction, and the word on
+  every build. Sunny at the desk — build and papers. AARPOTECH's own
+  code rides under the license in this folder.
+
+REFERENCES — NAMED WITH THANKS, NOTHING TAKEN
+  Her THIRD-PARTY-NOTICES.txt is the full record: the struck-bell
+  synthesis references she was built beside (including Pendulum Wave
+  Chimes by MatuZale, MIT) were read as references only — no code,
+  audio, icon, or font from them is embedded; the techniques were
+  re-implemented in AARPOTECH's own code.
+
+LANGUAGES & PLATFORMS — THANKED BY NAME
+  The web platform — HTML, CSS, and JavaScript, the open standards
+  kept by the W3C and the WHATWG. Her face is written in them.
+
+THE HOUSE'S OWN WORK
+  A ship's clock that strikes the hour in the Captain's own words, with an alarm aboard — built for the Essence Browser's deck.

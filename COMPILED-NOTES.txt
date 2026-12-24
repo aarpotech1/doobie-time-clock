@@ -1,0 +1,295 @@
+THE CAPTAIN'S COMPILED NOTES — CAPTAIN RICK'S DECK CLOCK (DOOBIE TIME CLOCK)
+====================================================================
+Compiled and edited under the Captain's Notes Law (December 23,
+2026): "All my notes will be compiled and edited and accordingly
+distributed through each file." The Captain's own notes for this
+build, gathered from the loose note papers in this folder into
+one record, distributed with the build's papers. Each note stands
+under its own name below; the originals remain in the folder as
+the working papers. Credits and thanks for this build stand in
+CREDITS.txt in this folder.
+
+Compiled from:
+  - BUILD-NOTES.txt
+  - BENCHMARK.txt
+====================================================================
+
+
+
+--------------------------------------------------------------------
+SOURCE NOTE: BUILD-NOTES.txt
+--------------------------------------------------------------------
+
+CAPTAIN RICK'S DECK CLOCK — BUILD NOTES
+(built as The Doobie Time Clock; renamed by Rick, 2026-12-23)
+AARPOTECH · built 2026-12-23
+
+WHAT WAS BUILT
+--------------
+doobie-time-clock.html — one self-contained file, no network calls,
+no external assets. Dark bedside-clock face in the house style
+(Share Tech Mono stack, phosphor-green digits on black, tabular
+numerals so the seconds don't jitter).
+
+1. THE CLOCK
+   - 12-hour digital readout, hours/minutes/seconds, AM/PM marker,
+     full date line under it. Ticks on a 250 ms interval and reads
+     the real device clock every tick.
+
+2. THE HOURLY ANNOUNCEMENT
+   - Core-logic functions (marked CORE LOGIC in the script, kept
+     pure for testing): isTopOfHour (minutes 0, seconds 0),
+     hourKey (one key per hour), shouldAnnounceHour (toggle on +
+     top of hour + hour not already announced).
+   - On the hour it speaks exactly "It's doobie time." — once.
+     The hourKey guard means the 250 ms tick cannot double-fire.
+   - Toggle on the page turns the hourly call-out off/on.
+
+3. THE VOICE — STAND-IN NOW, RICK'S OWN LATER
+   - Stand-in: the device's speechSynthesis, phrase exactly
+     "It's doobie time.", rate 0.95.
+   - Voice swap slot (Rick's order: "swap mine in later"): on load
+     the page points an Audio element at its-doobie-time.mp3 in the
+     same folder. If the file loads (canplaythrough), every
+     announcement plays the recording; if it is absent (error),
+     the stand-in voice is used. If a recording ever fails to play
+     mid-announcement, it falls back to the device voice. The
+     status line on the page says which voice is loaded.
+   - No recording ships in this package yet — the slot is empty
+     and waiting, exactly as ordered.
+
+4. ALARMS
+   - Add any number of alarms (time + optional label), listed on
+     the page, removable individually, sorted by time.
+   - alarmDueAt matches an alarm at HH:MM with seconds at 0, once.
+   - A due alarm RINGS: announces (label, or "It's doobie time"
+     with no label), repeats every 10 seconds, and flashes the
+     page until the STOP button is tapped. STOP also silences the
+     voice and the recording.
+   - Alarms are in-page only; closing the page clears them.
+
+5. DOOBIE TIME BUTTON — the big on-demand button (Rick's
+   follow-up order, same day: "Put a button on there that'll
+   repeat my voice so you can have doobie time anytime").
+   Prominent, labeled DOOBIE TIME with the sub-line "doobie time
+   anytime"; speaks the announcement on every tap, through the
+   same voice path (recording when present, stand-in until).
+
+VERIFICATION
+------------
+- The page's script was extracted and passed node --check.
+- The CORE LOGIC block was exercised in node with stubbed dates:
+  top-of-hour detection, the once-per-hour guard, the toggle-off
+  case, alarm matching at the exact minute, no-match a minute
+  later, and the label/phrase choice — results recorded in the
+  build report.
+- Honest gap: the page was not rendered in a live browser and the
+  speech voice was not heard in this build pass — first open is
+  the visual and sound check. The its-doobie-time.mp3 slot is
+  verified by code path (load/error events), not with a real
+  recording, because Rick's recording has not arrived yet.
+
+DISTRIBUTION
+------------
+Demo (public): github.com/aarpotech1/doobie-time-clock-demo
+Full (private): github.com/aarpotech1/doobie-time-clock
+(This program is panel-only by design — demo and full carry the
+same page; the full repo is the inventor's own copy.)
+
+UPDATE — 2026-12-23 (Rick's orders, same day)
+--------------------------------------------
+1. RENAMED: the program is now CAPTAIN RICK'S DECK CLOCK —
+   title, page heading, footer, README, and these notes carry
+   the new name. The folder (doobie-time-clock/), the page file
+   (doobie-time-clock.html), and both GitHub repo names keep
+   the original naming on purpose, so every existing path and
+   link keeps working; the rename is noted here and in the
+   README, plainly.
+
+2. THE CAPTAIN'S PICTURE: captain-rick.jpg now ships in the
+   program folder (the photo Rick sent: Captain Rick seated in
+   the captain's chair on the SS Doober bridge, 1179x1179) and
+   stands framed at the top of the clock face, captioned
+   "Captain Rick, on the deck of the SS Doober" — his words for
+   it: "a picture of me Captain Rick looking at the clock on
+   my deck."
+
+3. BUILT-IN VOICE RECORDER (Rick: "Put a voice memo app into
+   the program"): a "Your Voice" card with RECORD / STOP using
+   the browser microphone (getUserMedia + MediaRecorder; best
+   supported mime picked from audio/mp4, audio/webm, audio/ogg).
+   The take plays back on the page, and once recorded it IS the
+   clock's voice — hourly call-out, alarms, DOOBIE TIME button.
+   Stored in IndexedDB (database "captain-ricks-deck-clock")
+   so it survives reloads on that device; the status line reads
+   "Your voice (recorded in this page)". A DOWNLOAD button
+   saves the take as its-doobie-time.<ext> with the extension
+   matching the real recorded format (mp4->m4a, webm->webm,
+   ogg->ogg, otherwise mp3) so it can be baked into the program
+   folder; a REMOVE button clears it. The file slot now also
+   probes its-doobie-time.m4a / .webm / .ogg after the .mp3.
+   Voice priority: in-page recording > file next to the page >
+   stand-in device voice. The page states plainly that the
+   browser will ask for microphone permission and that allowing
+   it is the Captain's tap.
+   Honest gap: the recorder paths are CODE-VERIFIED ONLY —
+   there is no microphone in the build sandbox, so recording,
+   playback-from-IndexedDB, and the download were checked by
+   code path and syntax, not by making a real recording. First
+   real recording on Rick's phone is the live test.
+
+4. NATIONAL WEATHER SERVICE WATCH (Rick's order): while the
+   page is open it polls api.weather.gov/alerts/active for his
+   home point (42.6915,-84.5484 — the same source and point as
+   Captain Rick's Weather Monitor) every five minutes. The
+   endpoint was verified live from the build sandbox
+   (HTTP 200, GeoJSON; at build time it carried one Moderate
+   Wind Advisory for the point — correctly NOT severe under
+   the rule). The severe rule is a pure core-logic function:
+   severity "Extreme" or "Severe". A severe alert raises a
+   weather alarm — flashing red banner with the alert headline
+   and area, and the alert read aloud (device voice, text mode
+   on the ring) every 10 seconds until STOP; each alert id
+   announces once. The Weather Watch card shows last-checked
+   time and alert counts. The page states plainly that the
+   clock watches only while it is open.
+   LISTEN TO WEATHER RADIO button: a working direct public
+   stream for the Lansing-area NOAA Weather Radio could NOT be
+   verified (wxradio.org and wxradio.us station URLs checked —
+   404; weatherusa radio page redirects without a stream). So
+   the button LINKS to the official NOAA Weather Radio page,
+   https://www.weather.gov/nwr/ (verified HTTP 200), and says
+   so on the page and in the README. No dead stream is shipped
+   as if it works.
+
+VERIFICATION — UPDATE PASS
+--------------------------
+- Page script extracted, node --check: OK.
+- Core logic exercised in node, 20/20 checks: the original
+  hourly/alarm checks, the download-name mapping (mp4->m4a,
+  webm, ogg, mpeg->mp3, empty->mp3, wav), and the severe-alert
+  filter (Moderate Wind Advisory = not severe; Severe and
+  Extreme = severe; Minor/null = not severe; mixed feed
+  filters to exactly the severe ones).
+- api.weather.gov alerts endpoint for the home point verified
+  live from the sandbox (see item 4).
+- Honest gaps: the page was not rendered in a live browser;
+  the recorder and the weather alarm were not exercised with a
+  real microphone or a live severe alert — code paths and the
+  pure logic only, as recorded above.
+
+FLEET RECOMPILE PASS — 2026-12-23 (Rick's order: NEW SEARCH)
+------------------------------------------------------------
+Searched, for this program: GitHub and SourceForge for clock
+code, bells/chimes and sounds, segment fonts, icons, and the
+keep-awake feature. Shelves + terms are recorded in the fleet
+report (~/workspace/your_files/fleet-recompile-fragments/).
+
+FOLDED IN (own code, technique/pattern credited in
+THIRD-PARTY-NOTICES.txt — no third-party code or assets embedded):
+1. SHIP'S BELL — synthesized struck bell (additive inharmonic
+   partials, per-partial decay; base 740 Hz, partials 1 / 2.02 /
+   2.74 / 3.76 / 5.40), ringing the traditional watch pattern on
+   the half hour when its toggle is on, plus a RING THE BELL NOW
+   button. New pure core logic: bellCountForTime (simpler system:
+   :00 -> 2/4/6/8 by hour%4, 0 counting as 8; :30 -> 1/3/5/7;
+   other minutes -> 0), bellSchedule (paired strike offsets),
+   bellKey + shouldRingBells (once-per-mark guard, same shape as
+   the hourly guard).
+2. BUTTON CLICK SOUNDS — a short synthesized tick on every
+   button tap, with its own toggle (on by default).
+3. KEEP SCREEN AWAKE — Screen Wake Lock toggle: request on,
+   release handling, re-request on visibilitychange. Directly
+   answers this clock's one honest limit (page must stay open
+   and awake to speak on the hour).
+
+CONSIDERED, NOT FOLDED IN: DSEG segment font (OFL 1.1) — would
+fatten the single file and covers the date line poorly; recorded
+bell audio files — synthesized bell needs no file or license
+tracking; full clock apps from either shelf (Harmony on
+SourceForge is a Windows freeware binary; the GitHub clocks are
+framework/PWA builds) — nothing in them beats this page at its
+own job. Details in THIRD-PARTY-NOTICES.txt.
+
+VERIFICATION (changed parts only, per the standing rule):
+recorded in the fleet report fragment for this pass.
+
+
+--------------------------------------------------------------------
+SOURCE NOTE: BENCHMARK.txt
+--------------------------------------------------------------------
+
+CAPTAIN RICK'S DECK CLOCK — BENCHMARK
+Rick's order: "Bench mark" (2026-12-23)
+Scope: THIS program only (~/workspace/doobie-time-clock/), per the
+scoped-verification rule. Nothing in the program was changed —
+benchmark only. Harness: node v24.22.1 + jsdom 31.3.0 on the build VM.
+
+FILE / EXPORT SIZES (counted bytes)
+-----------------------------------
+doobie-time-clock.html      25,288 bytes
+  - script inside it        15,106 bytes
+  - style inside it          5,055 bytes
+  - html gzipped             8,053 bytes
+captain-rick.jpg           456,092 bytes
+README.txt                   5,383 bytes
+BUILD-NOTES.txt              7,881 bytes
+LICENSE.txt                  1,697 bytes
+Folder total (5 files)     496,341 bytes
+doobie-time-clock.zip      469,295 bytes (in ~/workspace/your_files/,
+                           same 5 files inside)
+
+LOAD / PARSE TIME (jsdom, 11 runs each, median)
+-----------------------------------------------
+Parse only (no script run)      median 9.45 ms  (min 7.04, max 113.35 —
+                                the max is the first cold run)
+Full load + script executed     median 16.75 ms (min 8.84, max 23.52)
+                                to the window load event
+
+TICK-LOOP COST
+--------------
+The clock ticks every 250 ms. One tick redraws the time/date and
+runs the hourly + alarm checks.
+tick() called 2,000 times:     72.14 ms total = 36.1 µs per tick
+                                (about 0.014% of each 250 ms tick
+                                budget — the loop is effectively free)
+Hourly predicate alone
+(shouldAnnounceHour), 20,000
+calls:                          6.33 ms total = 0.32 µs per call
+
+CORE-LOGIC CHECKS — 37 of 37 PASSED, 0 failed
+---------------------------------------------
+Hourly call-out (10 checks): top-of-hour detection exact to the
+second; fires once at the hour with the toggle on; the hourKey
+guard blocks a refire inside the same hour; toggle off blocks it;
+no fire mid-hour; the next hour fires again; hour keys roll
+correctly across midnight.
+Alarms (7 checks): due at the exact HH:MM:00 only; not due at
+HH:MM:30 or a minute later; the right alarm is picked from the
+list; its label comes through; empty list dues nothing; zero-
+padded times (07:05) match.
+Severe-alert filter (10 checks): "Extreme" and "Severe" count as
+severe; "Moderate" (the Wind Advisory case), "Minor", "Unknown",
+missing, and null do NOT; a mixed 4-alert feed filters to exactly
+the 2 severe ones; null and empty feeds give empty lists.
+Voice priority (4 checks): nothing ready -> stand-in device
+voice; file recording next to the page is used when it's the only
+one ready; a recording made in the page beats the file; the in-
+page flag without a stored recording falls back to the file.
+Download-name mapping (6 checks): mp4->.m4a, webm->.webm,
+ogg->.ogg, wav->.wav, mpeg->.mp3, empty->.mp3.
+
+DEFECTS FOUND
+-------------
+None. No defect was found and nothing was fixed (per the order,
+a defect would be reported, not repaired).
+
+HONEST LIMITS OF THIS BENCHMARK
+-------------------------------
+- Load times are jsdom on the build VM — a real phone browser
+  will differ; the counted shape (tens of milliseconds) is the
+  point, not the exact figure.
+- The microphone recorder and real speech were not exercised —
+  no microphone or speakers in the sandbox. The weather watch
+  was benchmarked at the filter level; its live endpoint was
+  verified in the build pass, not re-polled here.
